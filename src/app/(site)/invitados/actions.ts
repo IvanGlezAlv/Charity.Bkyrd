@@ -5,12 +5,16 @@ import { createClient } from "@/lib/supabase/server";
 import { type ActionState, friendlyError } from "@/lib/admin/action-state";
 import { type CrewFormValues, MAX_CARS, MAX_GUESTS } from "@/lib/crew";
 
+const REGISTRATION_CLOSED = true;
+
 /**
  * Public: saves a new guest list for the access list at the caseta. Runners
  * are identified by bib + name; anyone else submits with their own name.
  * Earlier lists are always kept.
  */
 export async function submitCrewGuests(_prev: ActionState, form: FormData): Promise<ActionState> {
+  // Registration closed on race day (2026-11-28).
+  if (REGISTRATION_CLOSED) return { ok: false, message: "El registro de crew e invitados ya está cerrado." };
   const kind = form.get("kind") === "guest" ? "guest" : "runner";
   const isRunner = kind === "runner";
   const bib = isRunner ? String(form.get("bib") ?? "").trim() : "";
